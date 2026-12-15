@@ -1,0 +1,45 @@
+cve,component,vector,bug_class,escaped_op,fixed_in,poc_public,notes
+CVE-2026-112690,App Store,safari/webcontent,input validation,break out of WebContent sandbox,27.2,unknown,remote attacker
+CVE-2026-113897,WebKit Process Model,webcontent,removed vulnerable code,break out of Web Content sandbox,27.2,unknown,remote attacker
+CVE-2026-112487,Storage,from-app,path handling,gain root privileges,27.2,unknown,app -> root direct
+CVE-2026-86968,System Preferences,from-app,access control,restricted system interfaces / launder launch attribution,27.2,unknown,
+CVE-2026-112612,Accounts,physical-paired,path handling,read/write arbitrary files,27.2,unknown,physical access to trust-paired device
+CVE-2026-112618,Files,from-app,access restrictions,access sensitive user data,27.2,unknown,
+CVE-2026-112662,DesktopServices,from-app,race,access sensitive user data,27.2,unknown,
+CVE-2026-113896,FileProvider,from-app,race,access sensitive user data,27.2,unknown,
+CVE-2026-132466,FaceTime,from-app,out-of-bounds write,break out of app sandbox,27.3,unknown,tier S
+CVE-2026-132413,TCC,from-app,race,break out of app sandbox,27.3,unknown,tier S
+CVE-2026-132369,AppleMobileFileIntegrity,from-app,logic,gain elevated privileges,27.3,unknown,tier A signing boundary
+CVE-2026-132382,Siri,from-app,path handling,modify protected parts of filesystem,27.3,unknown,tier A
+CVE-2026-132430,Software Update,from-app,authorization,modify protected parts of filesystem,27.3,unknown,tier A
+CVE-2026-132445,Game Center,from-app,code signature validation,access sensitive user data,27.3,unknown,tier A
+CVE-2026-145401,BackBoardServices,from-app,logic,log keystrokes in other apps incl secure input,27.3,unknown,tier A
+CVE-2026-132549,BOM,from-app,path validation,unexpected modification of file permissions on archive extract,27.3,unknown,tier A
+CVE-2026-132523,FrontBoard,from-app,authorization,sandboxed app access sensitive data,27.3,unknown,tier A
+CVE-2026-132409,Kernel,from-app,use-after-free,gain root privileges,27.3,unknown,tier A kernel root
+CVE-2026-113926,Kernel,krw,memory handling,bypass Pointer Authentication,27.3,unknown,tier A post-kRW
+CVE-2026-132416,Kernel,from-app,logic,determine kernel memory layout,27.3,unknown,tier A kaslr leak
+CVE-2026-113928,APFS,from-app,out-of-bounds write,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-132537,Kernel,from-app,use-after-free,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-145403,Kernel,from-app,use-after-free,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-132463,Kernel,remote,double free,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-132460,Kernel,remote,integer underflow,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-132439,Kernel,from-app,race,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-113923,Apple Neural Engine,from-app,out-of-bounds write,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-132490,AVEVideoEncoder,from-app,out-of-bounds write,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-145426,AVEVideoEncoder,from-app,out-of-bounds write,write kernel memory,27.3,unknown,kernel
+CVE-2026-132377,IOSurfaceAccelerator,from-app,out-of-bounds write,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-145423,IOSurfaceAccelerator,from-app,out-of-bounds write,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-145387,SMB,from-app,use-after-free,corrupt kernel memory,27.3,unknown,kernel
+CVE-2026-132557,SMB,from-app,integer overflow,read kernel memory,27.3,unknown,kernel
+CVE-2026-132508,Logging,from-app,race,read kernel memory,27.3,unknown,kernel
+CVE-2026-132539,CoreIO,usb,out-of-bounds read,read kernel memory,27.3,unknown,malicious USB device
+CVE-2026-132470,Compression,from-app,memory init,disclose kernel memory,27.3,unknown,kernel leak
+CVE-2026-112411,Compression,from-app,memory init,disclose kernel memory,27.3,unknown,kernel leak
+CVE-2026-145421,Secure Exclaves,from-app,permissions,elevate privileges,27.3,unknown,
+CVE-2026-145402,Secure Exclaves,post-kernel-code-exec,memory corruption,bypass kernel memory protections,27.3,unknown,post-kexec
+CVE-2026-145396,Secure Exclaves,post-kernel-code-exec,integer overflow,bypass kernel memory protections,27.3,unknown,post-kexec
+CVE-2026-113927,IOHIDFamily,from-app,redaction,leak sensitive kernel state,27.3,unknown,kernel leak
+CVE-2026-145386,AppKit,from-app,file handling,access sensitive user data,27.3,unknown,data
+CVE-2026-132510,FaceTime,from-app,authorization,access sensitive user data,27.3,unknown,data
+CVE-2026-145416,WebKit,webcontent,logic,violate iframe sandboxing policy,27.3,unknown,web

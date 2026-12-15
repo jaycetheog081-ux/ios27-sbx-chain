@@ -1,0 +1,13 @@
+# build artifacts
+*.o
+*.dSYM/
+sandbox_probe
+work/
+__pycache__/
+*.pyc
+
+# IPSWs / extracted artifacts never get committed
+*.ipsw
+*.dmg
+kernelcache*
+dyld_shared_cache*
