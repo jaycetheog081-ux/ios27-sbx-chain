@@ -23,7 +23,13 @@
 
 #if defined(__APPLE__)
 
-#include <servers/bootstrap.h>
+#include <mach/mach.h>
+/* servers/bootstrap.h is not in the iphoneos SDK; declare the libSystem API. */
+extern mach_port_t bootstrap_port;
+extern kern_return_t bootstrap_look_up(mach_port_t bp, const char *service_name,
+                                       mach_port_t *service_port);
+extern char *bootstrap_strerror(kern_return_t return_code);
+
 #if __has_include(<sandbox/sandbox.h>)
 #include <sandbox/sandbox.h>
 #else

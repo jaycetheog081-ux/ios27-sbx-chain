@@ -11,7 +11,12 @@
 #include <sys/utsname.h>
 #include <unistd.h>
 #include <mach/mach.h>
-#include <servers/bootstrap.h>
+
+/* servers/bootstrap.h is not in the iphoneos SDK; the libSystem bootstrap
+   API is exported by libSystem, declare it directly. */
+extern mach_port_t bootstrap_port;
+extern kern_return_t bootstrap_look_up(mach_port_t bp, const char *service_name,
+                                       mach_port_t *service_port);
 
 #include "ProbeC.h"
 
