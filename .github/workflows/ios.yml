@@ -1,0 +1,60 @@
+name: ios-probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          brew --version | head -1
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned .app
+        run: |
+          xcodebuild \
+            -project ios/PortolanProbe.xcodeproj \
+            -scheme PortolanProbe \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP=build/Build/Products/Release-iphoneos/PortolanProbe.app
+          test -d "$APP"
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry PortolanProbe-unsigned.ipa Payload)
+          ls -la dist/PortolanProbe-unsigned.ipa
+          unzip -l dist/PortolanProbe-unsigned.ipa | head -20
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PortolanProbe-unsigned-ipa
+          path: dist/PortolanProbe-unsigned.ipa
+          if-no-files-found: error

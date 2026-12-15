@@ -61,6 +61,8 @@ code signature validation).
 
 ```
 README.md
+.github/workflows/ios.yml   GitHub Actions: xcodegen + xcodebuild -> unsigned IPA artifact
+ios/                        Portolan Probe: SwiftUI test app + ProbeC (device-side probe)
 data/
   cves.csv            extracted CVE matrix (44 rows) from the advisories
   sources.md          advisory URLs, release dates, document IDs
@@ -104,6 +106,11 @@ bash tools/diff_builds.sh iPhone_27.2.1.ipsw iPhone_27.3.ipsw work/
 
 # 5. tests
 python3 -m unittest discover -s tests
+
+# 6. iPhone test app — GitHub Actions builds the unsigned IPA
+#    download the latest run's artifact, then re-sign with AltStore / Sideloadly
+gh run download -n PortolanProbe-unsigned-ipa
+#    or build locally:  cd ios && brew install xcodegen && xcodegen generate
 ```
 
 ## Status
@@ -117,6 +124,8 @@ python3 -m unittest discover -s tests
 | patch-diff pipeline | complete as a script (`tools/diff_builds.sh`) |
 | exploit trigger | **requires binary reversal** — see below |
 | end-to-end exploit | not shipped |
+| iOS test app (Portolan Probe) | complete — built by `.github/workflows/ios.yml` into `PortolanProbe-unsigned.ipa` |
+| 27.3 escape | none exists publicly: 27.3 carries all published fixes (0 live CVEs); the app confirms the baseline there |
 
 Why no trigger: Apple's advisory for `CVE-2026-132466` states only "FaceTime —
 An out-of-bounds write issue was addressed with improved bounds checking. A
