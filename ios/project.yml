@@ -29,8 +29,8 @@ targets:
         SWIFT_OBJC_BRIDGING_HEADER: PortolanProbe/ProbeC.h
         CODE_SIGNING_ALLOWED: NO
         TARGETED_DEVICE_FAMILY: "1,2"
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "2"
 
 schemes:
   PortolanProbe:

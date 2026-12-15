@@ -19,6 +19,10 @@ struct ContentView: View {
         "27.3": 0
     ]
 
+    // Chain target: the newest build where the escape-class CVEs are still live.
+    private let targetBuild = "27.2.1"
+    private let targetEntryCVE = "CVE-2026-132466"
+
     private var systemVersion: String {
         UIDevice.current.systemVersion
     }
@@ -32,6 +36,7 @@ struct ContentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     deviceCard
+                    targetCard
                     verdictCard
 
                     TextField("extra mach service (optional)", text: $extraService)
@@ -76,6 +81,26 @@ struct ContentView: View {
             }
             if systemVersion == "27.3" {
                 Text("27.3 carries every published fix — baseline probe only, no public escape exists on this build.")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(uiColor: .secondarySystemBackground))
+        .cornerRadius(12)
+    }
+
+    private var targetCard: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Chain target").font(.headline)
+            Text("iOS \(targetBuild)  ·  entry \(targetEntryCVE) (FaceTime OOB write)")
+            if systemVersion == targetBuild {
+                Text("this device matches the chain target — 36 live escape-class CVEs; probe is the acceptance harness")
+                    .font(.footnote)
+                    .foregroundColor(.orange)
+            } else {
+                Text("this device is iOS \(systemVersion), not the chain target \(targetBuild)")
                     .font(.footnote)
                     .foregroundColor(.secondary)
             }

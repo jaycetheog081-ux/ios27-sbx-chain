@@ -14,6 +14,10 @@ privileges) → kernel (root), with the kernel/PAC tail.
 
 ## Target window
 
+**Chain target device build: iOS 27.2.1** — 36 live escape-class CVEs,
+entry `CVE-2026-132466` (FaceTime, OOB write, "malicious app may be able to
+break out of its sandbox").
+
 | build | released | live escape-class CVEs |
 |---|---|---|
 | 27.0.1 | 2026-09-28 | 44 |

@@ -4,6 +4,12 @@ A small SwiftUI app that runs the sandbox boundary probe **inside the app
 sandbox on a real iPhone**, and a GitHub Actions workflow that builds it into
 an unsigned IPA.
 
+**Target device build: iOS 27.2.1.** That is the newest build where the
+escape-class CVEs are still live (36 published rows in `../data/cves.csv`;
+entry `CVE-2026-132466` FaceTime OOB write, alt `CVE-2026-132413` TCC race,
+root `CVE-2026-132409`). The app shows a "Chain target" card and compares the
+device's iOS version against 27.2.1.
+
 ## Honest target note: 27.3
 
 iOS 27.3 shipped 2026-12-14. Every published CVE in the 27.3 advisory is fixed
