@@ -24,11 +24,17 @@ sandboxed app
 
 | build | live chain | note |
 |---|---|---|
+| 27.0 / 27 betas | full + 27.2 extras | same set as 27.0.1 (44 rows); betas predate 27.0.1 |
 | 27.0.1 | full + 27.2 extras | `CVE-2026-112487` Storage path handling → root (one hop); `113897` / `112690` WebContent sandbox breakout |
 | 27.1 | same as 27.0.1 | no published CVEs between 27.0.1 and 27.1 |
 | 27.2 | 27.3-fixed set only | 27.2 extras were fixed in 27.2 |
 | 27.2.1 | 27.3-fixed set only | 27.2.1 fixes are BT/iMessage/AirPlay/App Intents — no escape class |
-| 27.3 | none | all 142 entries fixed; 0-day only until 27.3.1 / 27.4 |
+| 26.7.3 and below / 26.x | 27.3-fixed set | `CVE-2026-132466` / `132413` fixed in iOS 26.7.4 (advisory 150142) the same day as 27.3 |
+| 27.3, 26.7.4 | none | all entries fixed; 0-day only until 27.3.1 / 27.4 |
+
+Coverage checked against the CVE records: `CVE-2026-132466` is fixed in
+"iOS 26.7.4 and iPadOS 26.7.4, iOS 27.3 and iPadOS 27.3, ..."; the 26.7.4
+advisory (150142) lists both `CVE-2026-132466` and `CVE-2026-132413`.
 
 ## Stage detail
 
