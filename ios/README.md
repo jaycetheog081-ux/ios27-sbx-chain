@@ -45,7 +45,10 @@ Steps: `brew install xcodegen` → `xcodegen generate` → `xcodebuild` for
 `generic/platform=iOS`, `CODE_SIGNING_ALLOWED=NO` → package `Payload/` into
 `PortolanProbe-unsigned.ipa` → upload artifact **`PortolanProbe-unsigned-ipa`**.
 
-Download the artifact:
+Latest built IPA (release asset, no login needed to fetch):
+**https://github.com/jaycetheog081-ux/ios27-sbx-chain/releases/tag/app-v1.0.0**
+
+Or download the artifact from the latest run:
 
 ```bash
 gh run list --workflow=ios.yml --limit 1
