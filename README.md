@@ -25,7 +25,7 @@ privileges) → kernel (root), with the kernel/PAC tail.
 All published fixes in 27.3 died on 27.3 and are live on everything below it.
 27.0.1 and 27.1 additionally expose the bugs fixed in 27.2 (e.g. Storage
 `CVE-2026-112487`: app → root via path handling). 27.3 has zero live public
-escape-class CVEs; that column is 0-day-only until 27.3.1 / 27.4.
+escape-class CVEs; that column is 0-day-only until 27.3.1 / 27.4
 
 ## Chain (27.0.1 – 27.2.1)
 
