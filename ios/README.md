@@ -4,11 +4,28 @@ A small SwiftUI app that runs the sandbox boundary probe **inside the app
 sandbox on a real iPhone**, and a GitHub Actions workflow that builds it into
 an unsigned IPA.
 
-**Target device build: iOS 27.2.1.** That is the newest build where the
-escape-class CVEs are still live (36 published rows in `../data/cves.csv`;
-entry `CVE-2026-132466` FaceTime OOB write, alt `CVE-2026-132413` TCC race,
-root `CVE-2026-132409`). The app shows a "Chain target" card and compares the
-device's iOS version against 27.2.1.
+**Target range: iOS 27.0 – 27.2.1 (incl. betas) and 26.x below 26.7.4.**
+`CVE-2026-132466` (FaceTime OOB write) and `CVE-2026-132413` (TCC race) are
+fixed in both iOS 27.3 (advisory 150141) and iOS 26.7.4 (advisory 150142), so
+they are live on every 27.x build up to and including 27.2.1 and on 26.x
+below 26.7.4. 27.2.1 is the newest build in the 27.x window (36 published
+rows in `../data/cves.csv`; root `CVE-2026-132409`). The app shows a "Chain
+target" card that classifies the device's iOS version as inside or outside
+the range.
+
+### What "escape evidence" counts (v1.2.0)
+
+`escape evidence` is a guarded operation that came back **allow**:
+
+- regular files: READ (`open O_RDONLY`) and WRITE (`open O_WRONLY`, no
+  `O_CREAT`/`O_TRUNC`) — one line each;
+- directories: LIST (`opendir`) — one line.
+
+v1.0/1.1 also ran `open(dir, O_WRONLY)` and treated `EISDIR` as "allowed by
+the sandbox", which inflated the count on directory entries (`MobileInstallation`,
+`Keyboard`, `Containers/Data/Application`, `mds/system`). v1.2.0 probes
+directories with `opendir` only and never opens them for write. Mach-lookup
+results are informational and never count.
 
 ## Honest target note: 27.3
 

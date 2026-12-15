@@ -1,14 +1,24 @@
 // lang: C — file: ios/PortolanProbe/ProbeC.c
 // Device-side sandbox boundary probe (same logic as tools/sandbox_probe.c).
-// Real open() / bootstrap_look_up attempts; a protected READ/WRITE that comes
-// back allowed is an escape evidence line.
+// Real open() / opendir() / bootstrap_look_up attempts.
+//
+// Evidence rules:
+//   - regular files: guarded READ (open O_RDONLY) and guarded WRITE
+//     (open O_WRONLY, no O_CREAT/O_TRUNC — permission check only) allowed
+//     -> one escape-evidence line each.
+//   - directories: guarded LIST (opendir) allowed -> escape-evidence line.
+//     Directories are never opened O_WRONLY (EISDIR says nothing about the
+//     sandbox; an earlier version miscounted that as evidence).
+//   - mach lookups are informational and never count as evidence.
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/utsname.h>
 #include <unistd.h>
 #include <mach/mach.h>
@@ -37,6 +47,12 @@ static void emit(const char *fmt, ...)
     else g_len += (size_t)n;
 }
 
+static int is_directory(const char *path)
+{
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
 static int read_allowed(const char *path, int *noent)
 {
     *noent = 0;
@@ -51,7 +67,15 @@ static int write_allowed(const char *path, int *noent)
     *noent = 0;
     int fd = open(path, O_WRONLY);   /* no O_CREAT/O_TRUNC: permission check only */
     if (fd >= 0) { close(fd); return 1; }
-    if (errno == EISDIR) return 1;   /* sandbox let the open reach the VFS */
+    if (errno == ENOENT) *noent = 1;
+    return 0;
+}
+
+static int list_allowed(const char *path, int *noent)
+{
+    *noent = 0;
+    DIR *d = opendir(path);
+    if (d) { closedir(d); return 1; }
     if (errno == ENOENT) *noent = 1;
     return 0;
 }
@@ -70,7 +94,7 @@ static void mach_probe(const char *name)
 
 struct path_case {
     const char *path;
-    int guard_read;    /* baseline should deny read; allow = escape evidence */
+    int guard_read;    /* baseline should deny read/list; allow = escape evidence */
     int guard_write;   /* baseline should deny write; allow = escape evidence */
 };
 
@@ -116,15 +140,24 @@ int portolan_probe_run(char *out, size_t cap, const char *extra_service)
     };
 
     for (size_t i = 0; cases[i].path; ++i) {
+        const char *path = cases[i].path;
         int nr = 0, nw = 0;
-        int ra = read_allowed(cases[i].path, &nr);
-        int wa = write_allowed(cases[i].path, &nw);
+        if (is_directory(path)) {
+            int la = list_allowed(path, &nr);
+            int evl = (la && cases[i].guard_read);
+            emit("LIST   %-6s %s%s\n", la ? "allow" : (nr ? "noent" : "DENY"),
+                 path, evl ? "   <-- escape evidence" : "");
+            if (evl) escape++;
+            continue;
+        }
+        int ra = read_allowed(path, &nr);
+        int wa = write_allowed(path, &nw);
         int evr = (ra && cases[i].guard_read);
         int evw = (wa && cases[i].guard_write);
         emit("READ   %-6s %s%s\n", ra ? "allow" : (nr ? "noent" : "DENY"),
-             cases[i].path, evr ? "   <-- escape evidence" : "");
+             path, evr ? "   <-- escape evidence" : "");
         emit("WRITE  %-6s %s%s\n", wa ? "allow" : (nw ? "noent" : "DENY"),
-             cases[i].path, evw ? "   <-- escape evidence" : "");
+             path, evw ? "   <-- escape evidence" : "");
         if (evr) escape++;
         if (evw) escape++;
     }

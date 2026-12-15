@@ -12,6 +12,7 @@ struct ContentView: View {
     // 27.3 is the freshest build: everything published is fixed there.
     //
     private let liveByBuild: [String: Int] = [
+        "27.0": 44,
         "27.0.1": 44,
         "27.1": 44,
         "27.2": 36,
@@ -19,9 +20,35 @@ struct ContentView: View {
         "27.3": 0
     ]
 
-    // Chain target: the newest build where the escape-class CVEs are still live.
-    private let targetBuild = "27.2.1"
+    // Chain coverage: 27.0 through 27.2.1, and 26.x below 26.7.4
+    // (CVE-2026-132466 / 132413 fixed in 27.3 and 26.7.4, same day).
     private let targetEntryCVE = "CVE-2026-132466"
+
+    private func versionTuple(_ s: String) -> [Int] {
+        let digits = s.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.").inverted)
+        if digits.isEmpty { return [0] }
+        return digits.split(separator: ".").map { Int($0) ?? 0 }
+    }
+
+    private func compareVersion(_ a: String, _ b: String) -> Int {
+        let x = versionTuple(a)
+        let y = versionTuple(b)
+        let n = max(x.count, y.count)
+        for i in 0..<n {
+            let l = i < x.count ? x[i] : 0
+            let r = i < y.count ? y[i] : 0
+            if l < r { return -1 }
+            if l > r { return 1 }
+        }
+        return 0
+    }
+
+    private var inChainTarget: Bool {
+        guard let major = versionTuple(systemVersion).first else { return false }
+        if major == 27 { return compareVersion(systemVersion, "27.3") < 0 }
+        if major == 26 { return compareVersion(systemVersion, "26.7.4") < 0 }
+        return false
+    }
 
     private var systemVersion: String {
         UIDevice.current.systemVersion
@@ -75,6 +102,9 @@ struct ContentView: View {
             if let n = liveCount {
                 Text("published escape-class CVEs live on this build: \(n)")
                     .foregroundColor(n == 0 ? .green : .orange)
+            } else if inChainTarget {
+                Text("in the chain target range (26.x < 26.7.4) — no 27.x matrix row")
+                    .foregroundColor(.orange)
             } else {
                 Text("build \(systemVersion) not in the 27.x matrix")
                     .foregroundColor(.secondary)
@@ -94,13 +124,13 @@ struct ContentView: View {
     private var targetCard: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Chain target").font(.headline)
-            Text("iOS \(targetBuild)  ·  entry \(targetEntryCVE) (FaceTime OOB write)")
-            if systemVersion == targetBuild {
-                Text("this device matches the chain target — 36 live escape-class CVEs; probe is the acceptance harness")
+            Text("27.0 – 27.2.1 and 26.x < 26.7.4  ·  entry \(targetEntryCVE)")
+            if inChainTarget {
+                Text("this device is in the chain target range — probe is the acceptance harness")
                     .font(.footnote)
                     .foregroundColor(.orange)
             } else {
-                Text("this device is iOS \(systemVersion), not the chain target \(targetBuild)")
+                Text("this device is outside the target range — the fix landed in 27.3 / 26.7.4")
                     .font(.footnote)
                     .foregroundColor(.secondary)
             }

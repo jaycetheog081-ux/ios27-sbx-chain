@@ -13,6 +13,7 @@
 // build: bash tools/build_probe.sh   (macOS + Xcode, iphoneos SDK)
 // run inside a test app / provisioned runner:  sandbox_probe services.txt
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -118,6 +119,21 @@ static void probe_write(const char *path) {
     }
 }
 
+/* directories are probed with opendir, never O_WRONLY (EISDIR is a VFS
+   response, not a sandbox verdict) */
+static void probe_list(const char *path) {
+    DIR *d = opendir(path);
+    if (d) {
+        printf("LIST   allow  predict=%-5s  %s\n", predict_path("file-read-data", path), path);
+        closedir(d);
+    } else {
+        int e = errno;
+        printf("LIST   %-6s predict=%-5s  %s  (errno=%d %s)\n",
+               e == ENOENT ? "noent" : "DENY",
+               predict_path("file-read-data", path), path, e, strerror(e));
+    }
+}
+
 static void probe_lookup(const char *name) {
     mach_port_t sp = 0;
     int r = bootstrap_look_up(bootstrap_port, name, &sp);
@@ -162,8 +178,13 @@ int main(int argc, char **argv) {
         NULL
     };
     for (size_t i = 0; protected_paths[i]; ++i) {
-        probe_read(protected_paths[i]);
-        probe_write(protected_paths[i]);
+        struct stat st;
+        if (stat(protected_paths[i], &st) == 0 && S_ISDIR(st.st_mode)) {
+            probe_list(protected_paths[i]);
+        } else {
+            probe_read(protected_paths[i]);
+            probe_write(protected_paths[i]);
+        }
     }
 
     /* Optional: service list (MachServices names, one per line, '#' comments) */
