@@ -82,3 +82,69 @@ of the normalized diff, and testing needs a 27.2.1 device.
   the 27.0.1/27.1/27.2 rootfs, also inside AEA.
 - Kernel-side CVEs (132409 UAF, 132416 layout, 113926 PAC, etc.) live in the
   XNU `__TEXT_EXEC` delta — same decompressed kernelcache, next after AMFI.
+
+---
+
+## AMFI `CVE-2026-132369` located (diff pass, Dec 19)
+
+Method: parse `LC_FUNCTION_STARTS` (0x518 bytes both builds → 921 functions each),
+disassemble with capstone (arm64e `.word` kept), normalise operands, match by
+mnemonic+register skeleton, then compare immediates.
+
+Result: **920 of 921 functions are identical** (including immediate constants);
+one function changed, two functions are new, and there are 3 new auth stubs
+(`__auth_stubs` +0x30, `__auth_got` +0x18):
+
+| item | 27.2.1 | 27.3 |
+|---|---|---|
+| changed function `F` | text+0x1693c, size 0xa4 | text+0x169c4, size 0xa8 |
+| new helper `newF` | — | text+0x12f10, size 0x64 |
+| new ctor-like fn | — | text+0x126f4, size 0x54 (alloc 0x98, store vtable at [x0]) |
+
+### Semantics read from the disassembly
+
+Helper `cmpObj` (0x12e00 → 0x12e24): `val(a) = [a+0x80] ? stub([a+0x80]) : -1`;
+returns `val(a) != val(b)`.
+
+Old `F(x0,x1,x2,x3,x4)`:
+```
+h = cmpObj(x2, x3)
+if (G(...)) return 1          // G is a dead stub: `movz w0,#0; ret` in both builds
+k = K(x3)                     // K(a) = a->[0x80] != 0 && check(a->[0x80]) != 0
+return h | k
+// else: L(x0, x4) fills error struct; return 0
+```
+
+New `F(x0,x1,x2,x3,x4,x5)` (an argument was inserted at position 3: old x3→x4, x4→x5):
+```
+n = newF(x2, x3, x4)
+if (G(...)) return 1
+return K(x4) & n
+// else: L(x0, x5) fills error struct; return 0
+```
+
+New `newF(a,b,c)`:
+```
+p1..p3 = three predicates on [a+8]  (wrappers: ldr x0,[x0,#8]; b auth_stub)
+if (p1(a)==0 || p2(a)!=0 || p3(a)!=0)
+    return cmpObj(b,c) == 0          // values equal
+return 0
+```
+So the fix turned `(val(x2)!=val(x3)) OR K(x3)` into
+`K(x4) AND (cond(x2) AND val(x3)==val(x4))` — an OR→AND tightening plus a new
+equality requirement, gated by three predicates on `[x2+8]`.
+
+Cstring diff (same build) in the same area:
+`"AMFI: Only launchd can set the system service launch type (parent changed: %d)\n"`
+→ `"... (parent trusted? %d)\n"` (cstring+0x8b54) — points at the launch-type /
+trusted-parent logic.
+
+### Still missing for a trigger
+
+- Names of the stub targets (auth stub → GOT slot → kernel/kext pointer). The
+  3 new predicates and `check()` inside `K` need names to know what object
+  fields are being read (`+0x08`, `+0x80`).
+- Caller of `F`: no direct `bl` to it in the kernelcache → it is reached
+  indirectly (table function pointer / vtable). Need the pointer-table lookup
+  to find the hook and what x2/x3/x4 are.
+- Only after those: the app-visible condition and the test app.
